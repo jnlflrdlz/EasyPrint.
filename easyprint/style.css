@@ -208,3 +208,6 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 18px 0; }
 .tracking-head h3 { margin:5px 0; }
 .staff-nav { border-left:1px solid var(--border); margin-left:5px; }
 @media(max-width:700px) { .customer-steps { grid-template-columns:1fr; } .track-form { grid-template-columns:1fr; } .track-form button { grid-column:auto; width:100%; } }
+
+/* Separate authenticated student and printing staff workspaces */
+.auth-card{max-width:520px;margin:0 auto}.auth-card form{display:grid;gap:16px}.auth-switch{margin-top:20px;text-align:center}.text-button{border:0;background:none;color:#3157d5;font-weight:700;cursor:pointer;padding:4px}.auth-row{display:flex;align-items:end;gap:16px;flex-wrap:wrap}.auth-row .field{flex:1;min-width:190px}.order-list.panel{padding:18px}.order-list .order-card{margin-bottom:14px}.order-list .order-card:last-child{margin-bottom:0}.hidden{display:none!important}@media(max-width:700px){.auth-row{display:grid}.auth-row .field{min-width:0}}
