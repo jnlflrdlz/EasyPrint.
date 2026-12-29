@@ -51,7 +51,7 @@ Deno.serve(async (req: Request) => {
     return respond(req, { error: "Only authorized printing staff can invite users." }, 403);
   }
 
-  let payload: { email?: string; fullName?: string; redirectTo?: string };
+  let payload: { email?: string; fullName?: string; role?: string; redirectTo?: string };
   try {
     payload = await req.json();
   } catch {
@@ -60,6 +60,10 @@ Deno.serve(async (req: Request) => {
 
   const email = String(payload.email || "").trim().toLowerCase();
   const fullName = String(payload.fullName || "").trim().slice(0, 100);
+  const role = String(payload.role || "student").trim().toLowerCase();
+  if (role !== "student" && role !== "staff") {
+    return respond(req, { error: "Choose a valid account role." }, 400);
+  }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return respond(req, { error: "Enter a valid email address." }, 400);
   }
@@ -83,5 +87,22 @@ Deno.serve(async (req: Request) => {
     return respond(req, { error: message }, 400);
   }
 
-  return respond(req, { success: true });
+  const profileValues: { id: string; role: string; full_name?: string } = {
+    id: data.user.id,
+    role,
+  };
+  if (fullName) profileValues.full_name = fullName;
+
+  const { error: roleError } = await callerClient
+    .from("user_profiles")
+    .upsert(profileValues, { onConflict: "id" });
+
+  if (roleError) {
+    console.error("Could not assign invited account role:", roleError.message);
+    // Roll back the newly invited auth user so the invitation cannot be accepted with the wrong role.
+    await callerClient.auth.admin.deleteUser(data.user.id);
+    return respond(req, { error: "The invitation could not be completed because the selected role was not saved." }, 500);
+  }
+
+  return respond(req, { success: true, role });
 });
