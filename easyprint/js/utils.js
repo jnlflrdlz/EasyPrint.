@@ -1,16 +1,15 @@
-// Shared configuration, state, and helper functions for EasyPrint.
-const RATES = {
+export const RATES = {
   "A4": { "Black & White": 2, "Color": 5 },
   "Letter": { "Black & White": 2, "Color": 5 },
   "Legal": { "Black & White": 3, "Color": 7 },
   "A3": { "Black & White": 5, "Color": 10 }
 };
-const STORAGE_KEY = "easyprint_orders_v1";
-const STATUSES = ["Pending", "Printing", "Completed"];
-let orders = [];
-const $ = id => document.getElementById(id);
-function setOrders(nextOrders) { orders = nextOrders; }
-function peso(amount) { return new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(amount); }
-function safeText(value) { return String(value ?? "").replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]); }
-function makeId() { return "EP-" + Date.now().toString(36).toUpperCase() + "-" + Math.random().toString(36).slice(2, 6).toUpperCase(); }
-function localDateString(date = new Date()) { const year=date.getFullYear(); const month=String(date.getMonth()+1).padStart(2,"0"); const day=String(date.getDate()).padStart(2,"0"); return `${year}-${month}-${day}`; }
+export const STATUSES = ["Pending", "Printing", "Completed"];
+export const $ = id => document.getElementById(id);
+export const peso = amount => new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(Number(amount) || 0);
+export const safeText = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[c]);
+export function makeId() { return "EP-" + Date.now().toString(36).toUpperCase() + "-" + crypto.randomUUID().slice(0, 4).toUpperCase(); }
+export function localDateString(date = new Date()) { const y=date.getFullYear(), m=String(date.getMonth()+1).padStart(2,"0"), d=String(date.getDate()).padStart(2,"0"); return y+"-"+m+"-"+d; }
+export function calculatePrice(paperSize, printType, pages, copies) { const rate=RATES[paperSize]?.[printType]; return typeof rate === "number" ? rate * pages * copies : 0; }
+export function fromDatabase(row) { return { id:row.id, customer:row.customer, contact:row.contact, fileName:row.file_name, paperSize:row.paper_size, pages:row.pages, copies:row.copies, printType:row.print_type, pickupDate:row.pickup_date, pickupTime:String(row.pickup_time).slice(0,5), notes:row.notes || "", price:Number(row.price), status:row.status, createdAt:row.created_at }; }
+export function toDatabase(order) { return { id:order.id, customer:order.customer, contact:order.contact, file_name:order.fileName, paper_size:order.paperSize, pages:order.pages, copies:order.copies, print_type:order.printType, pickup_date:order.pickupDate, pickup_time:order.pickupTime, notes:order.notes, price:order.price, status:order.status, created_at:order.createdAt }; }
