@@ -59,7 +59,7 @@ Deno.serve(async (req: Request) => {
   }
 
   // Keep redirects pinned to the production EasyPrint origin.
-  const redirectTo = "https://easyprint-rust.vercel.app/";
+  const redirectTo = "https://easyprint-rust.vercel.app/?auth=update-password";
   const { data, error } = await callerClient.auth.admin.inviteUserByEmail(email, {
     redirectTo,
     data: fullName ? { full_name: fullName } : {},
@@ -73,5 +73,5 @@ Deno.serve(async (req: Request) => {
     return respond({ error: message }, 400);
   }
 
-  return respond({ success: true, invitedUserId: data.user?.id });
+  return respond({ success: true });
 });
