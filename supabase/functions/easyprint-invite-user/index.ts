@@ -35,19 +35,38 @@ Deno.serve(async (req: Request) => {
     return respond(req, { error: "Invitation service is not configured." }, 500);
   }
 
-  const callerClient = createClient(supabaseUrl, serviceRoleKey, {
+  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+  if (!anonKey) {
+    console.error("Missing Supabase anon key configuration.");
+    return respond(req, { error: "Invitation service is not configured." }, 500);
+  }
+
+  // Validate the caller with their JWT, then use the admin client for privileged operations.
+  const callerClient = createClient(supabaseUrl, anonKey, {
+    global: { headers: { Authorization: `Bearer ${token}` } },
     auth: { persistSession: false, autoRefreshToken: false },
   });
-  const { data: callerData, error: callerError } = await callerClient.auth.getUser(token);
-  if (callerError || !callerData.user) return respond(req, { error: "Your session is invalid. Please sign in again." }, 401);
+  const adminClient = createClient(supabaseUrl, serviceRoleKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: callerData, error: callerError } = await callerClient.auth.getUser();
+  if (callerError || !callerData.user) {
+    console.error("Invitation auth validation failed:", callerError?.message || "No user returned");
+    return respond(req, { error: "Your session is invalid. Please sign in again." }, 401);
+  }
 
-  const { data: callerProfile, error: profileError } = await callerClient
+  const { data: callerProfile, error: profileError } = await adminClient
     .from("user_profiles")
     .select("role")
     .eq("id", callerData.user.id)
-    .single();
+    .maybeSingle();
 
-  if (profileError || callerProfile?.role !== "staff") {
+  if (profileError) {
+    console.error("Invitation staff profile lookup failed:", profileError.message);
+    return respond(req, { error: "Could not verify staff permissions. Please try again." }, 500);
+  }
+  if (callerProfile?.role !== "staff") {
+    console.warn("Invitation denied: caller is not staff", { userId: callerData.user.id, role: callerProfile?.role ?? null });
     return respond(req, { error: "Only authorized printing staff can invite users." }, 403);
   }
 
@@ -74,7 +93,7 @@ Deno.serve(async (req: Request) => {
     ? requestOrigin
     : "https://easyprint-rust.vercel.app";
   const redirectTo = `${appOrigin}/?auth=update-password`;
-  const { data, error } = await callerClient.auth.admin.inviteUserByEmail(email, {
+  const { data, error } = await adminClient.auth.admin.inviteUserByEmail(email, {
     redirectTo,
     data: fullName ? { full_name: fullName } : {},
   });
@@ -93,14 +112,14 @@ Deno.serve(async (req: Request) => {
   };
   if (fullName) profileValues.full_name = fullName;
 
-  const { error: roleError } = await callerClient
+  const { error: roleError } = await adminClient
     .from("user_profiles")
     .upsert(profileValues, { onConflict: "id" });
 
   if (roleError) {
     console.error("Could not assign invited account role:", roleError.message);
     // Roll back the newly invited auth user so the invitation cannot be accepted with the wrong role.
-    await callerClient.auth.admin.deleteUser(data.user.id);
+    await adminClient.auth.admin.deleteUser(data.user.id);
     return respond(req, { error: "The invitation could not be completed because the selected role was not saved." }, 500);
   }
 
