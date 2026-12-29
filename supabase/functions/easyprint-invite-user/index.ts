@@ -26,20 +26,20 @@ Deno.serve(async (req: Request) => {
 
   const authorization = req.headers.get("Authorization") || "";
   const token = authorization.replace(/^Bearer\s+/i, "");
-  if (!token) return respond({ error: "Sign in is required." }, 401);
+  if (!token) return respond(req, { error: "Sign in is required." }, 401);
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!supabaseUrl || !serviceRoleKey) {
     console.error("Missing Supabase server environment configuration.");
-    return respond({ error: "Invitation service is not configured." }, 500);
+    return respond(req, { error: "Invitation service is not configured." }, 500);
   }
 
   const callerClient = createClient(supabaseUrl, serviceRoleKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
   const { data: callerData, error: callerError } = await callerClient.auth.getUser(token);
-  if (callerError || !callerData.user) return respond({ error: "Your session is invalid. Please sign in again." }, 401);
+  if (callerError || !callerData.user) return respond(req, { error: "Your session is invalid. Please sign in again." }, 401);
 
   const { data: callerProfile, error: profileError } = await callerClient
     .from("user_profiles")
@@ -48,20 +48,20 @@ Deno.serve(async (req: Request) => {
     .single();
 
   if (profileError || callerProfile?.role !== "staff") {
-    return respond({ error: "Only authorized printing staff can invite users." }, 403);
+    return respond(req, { error: "Only authorized printing staff can invite users." }, 403);
   }
 
   let payload: { email?: string; fullName?: string; redirectTo?: string };
   try {
     payload = await req.json();
   } catch {
-    return respond({ error: "Invalid request body." }, 400);
+    return respond(req, { error: "Invalid request body." }, 400);
   }
 
   const email = String(payload.email || "").trim().toLowerCase();
   const fullName = String(payload.fullName || "").trim().slice(0, 100);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return respond({ error: "Enter a valid email address." }, 400);
+    return respond(req, { error: "Enter a valid email address." }, 400);
   }
 
   // Keep redirects pinned to the production EasyPrint origin.
@@ -76,7 +76,7 @@ Deno.serve(async (req: Request) => {
       ? "That email address may already have an EasyPrint account."
       : "The invitation could not be sent. Please try again.";
     console.error("Invitation failed:", error.message);
-    return respond({ error: message }, 400);
+    return respond(req, { error: message }, 400);
   }
 
   return respond(req, { success: true });
