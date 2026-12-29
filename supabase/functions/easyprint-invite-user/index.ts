@@ -65,7 +65,11 @@ Deno.serve(async (req: Request) => {
   }
 
   // Keep redirects pinned to the production EasyPrint origin.
-  const requestOrigin = req.headers.get("Origin") || "";\n  const appOrigin = requestOrigin === "https://easyprint-rust.vercel.app" || /^https:\/\/easyprint-[a-z0-9-]+-jnlflrdlz\\.vercel\\.app$/.test(requestOrigin)\n    ? requestOrigin\n    : "https://easyprint-rust.vercel.app";\n  const redirectTo = `${appOrigin}/?auth=update-password`;
+  const requestOrigin = req.headers.get("Origin") || "";
+  const appOrigin = requestOrigin === "https://easyprint-rust.vercel.app" || /^https:\/\/easyprint-[a-z0-9-]+-jnlflrdlz\.vercel\.app$/.test(requestOrigin)
+    ? requestOrigin
+    : "https://easyprint-rust.vercel.app";
+  const redirectTo = `${appOrigin}/?auth=update-password`;
   const { data, error } = await callerClient.auth.admin.inviteUserByEmail(email, {
     redirectTo,
     data: fullName ? { full_name: fullName } : {},
