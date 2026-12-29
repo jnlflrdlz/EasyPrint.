@@ -4,7 +4,7 @@ export const RATES = {
   "Legal": { "Black & White": 3, "Color": 7 },
   "A3": { "Black & White": 5, "Color": 10 }
 };
-export const STATUSES = ["Pending", "Printing", "Completed"];
+export const STATUSES = ["Pending", "Printing", "Ready for Pickup"];
 export const $ = id => document.getElementById(id);
 export const peso = amount => new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(Number(amount) || 0);
 export const safeText = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[c]);
