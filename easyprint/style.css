@@ -176,3 +176,35 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 18px 0; }
 }
 
 .auth-panel{background:#f7f8fc;border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px}.auth-row{display:flex;align-items:end;gap:12px;flex-wrap:wrap}.auth-row .field{flex:1;min-width:180px}.auth-row .field input{margin-top:6px}.auth-row .help{margin:10px 0 0}.auth-row strong{display:block;margin-bottom:4px}
+
+
+/* Customer portal */
+.logo { text-decoration:none; }
+.eyebrow { display:inline-block; font-size:11px; letter-spacing:2px; font-weight:800; margin-bottom:12px; color:#dce5ff; }
+.customer-hero { padding:clamp(28px,5vw,52px); }
+.customer-hero p { font-size:16px; }
+.customer-hero .secondary { background:#fff; color:var(--primary); }
+.customer-steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:15px; margin:24px 0 32px; }
+.step-card { background:#fff; border:1px solid var(--border); border-radius:14px; padding:20px; }
+.step-card h3 { margin:12px 0 8px; font-size:17px; }
+.step-card p { margin:0; color:var(--muted); font-size:13px; line-height:1.6; }
+.step-number { color:var(--primary); font-size:12px; font-weight:800; letter-spacing:1px; }
+.rate-panel { padding:0 20px 18px; }
+.rate-table-wrap { overflow-x:auto; }
+.rate-table { width:100%; border-collapse:collapse; min-width:380px; }
+.rate-table th,.rate-table td { text-align:left; padding:13px 10px; border-bottom:1px solid var(--border); font-size:14px; }
+.rate-table th { color:var(--muted); font-size:12px; }
+.customer-cta { display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; background:#eaf0ff; border-radius:14px; padding:22px; margin-top:22px; }
+.customer-cta h2 { margin:0 0 5px; font-size:19px; color:var(--text); }
+.customer-cta p { margin:0; color:var(--muted); font-size:13px; }
+.track-panel { max-width:760px; }
+.track-panel > p { color:var(--muted); line-height:1.6; font-size:14px; }
+.track-form { display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:end; margin-top:20px; }
+.track-form button { grid-column:1/-1; justify-self:start; }
+.track-help { max-width:760px; }
+.tracking-card { border:1px solid var(--border); border-radius:12px; padding:18px; margin-top:18px; }
+.tracking-head { display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap; }
+.tracking-head small { color:var(--muted); font-size:11px; font-weight:700; letter-spacing:1px; }
+.tracking-head h3 { margin:5px 0; }
+.staff-nav { border-left:1px solid var(--border); margin-left:5px; }
+@media(max-width:700px) { .customer-steps { grid-template-columns:1fr; } .track-form { grid-template-columns:1fr; } .track-form button { grid-column:auto; width:100%; } }
